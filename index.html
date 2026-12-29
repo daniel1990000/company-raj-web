@@ -149,7 +149,13 @@ body {
 
 		<script>
 (function () {
-	window.__RAJ_BUILD__ = '20261229c';
+	// Cap HiDPI canvas overdraw on 150%-200% laptops for 2-3x faster WebGL2 frame rates (pass ?hd=1 for native DPR)
+	try {
+		if (!window.location.search.includes('hd=1') && window.devicePixelRatio > 1.0) {
+			Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 1.0; }, configurable: true });
+		}
+	} catch (_) {}
+	window.__RAJ_BUILD__ = '20261229e';
 	window.__RAJ_STAGE__ = function () {};
 	const origFetch = window.fetch.bind(window);
 	window.fetch = function (input, init) {
@@ -198,9 +204,9 @@ body {
 			</div>
 		</div>
 
-		<script src="index.js?v=20261229c"></script>
+		<script src="index.js?v=20261229e"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20703456,"index.wasm":1625538},"focusCanvas":true,"gdextensionLibs":["company.wasm"]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18977152,"index.wasm":1625538},"focusCanvas":true,"gdextensionLibs":["company.wasm"]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
