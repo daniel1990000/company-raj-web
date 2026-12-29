@@ -3,19 +3,24 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+		<meta http-equiv="Pragma" content="no-cache">
 		<title>Company Raj</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
 	border: 0;
+	width: 100%;
+	height: 100%;
 }
 
 body {
-	color: white;
-	background-color: black;
+	color: #ece3cc;
+	background-color: #0b1620;
 	overflow: hidden;
 	touch-action: none;
+	font-family: Georgia, 'Times New Roman', serif;
 }
 
 #canvas {
@@ -26,73 +31,148 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
 #status {
-	background-color: #242424;
+	position: fixed;
+	inset: 0;
+	background: radial-gradient(ellipse at center, #142536 0%, #09121a 100%);
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
+	padding: 2rem;
+	box-sizing: border-box;
+	z-index: 10;
 	visibility: hidden;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+#status-card {
+	width: min(520px, 92vw);
+	background: rgba(11, 22, 32, 0.92);
+	border: 1px solid #9e7f43;
+	box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+	padding: 2rem 2.2rem;
+	text-align: center;
 }
 
-#status-splash.show-image--false {
-	display: none;
+#status-title {
+	margin: 0 0 0.35rem 0;
+	font-size: 1.9rem;
+	letter-spacing: 0.14em;
+	color: #e6cb8b;
+	font-weight: 600;
 }
 
-#status-splash.fullsize--true {
-	height: 100%;
+#status-subtitle {
+	margin: 0 0 1.4rem 0;
+	font-size: 0.92rem;
+	color: #aeb8c2;
+	font-style: italic;
+}
+
+#status-progress-wrap {
 	width: 100%;
-	object-fit: contain;
+	height: 12px;
+	background: #162433;
+	border: 1px solid #6b5730;
+	overflow: hidden;
+	margin-bottom: 0.85rem;
 }
 
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+#status-progress-bar {
+	width: 4%;
+	height: 100%;
+	background: linear-gradient(90deg, #8b3626 0%, #c89f54 100%);
+	transition: width 0.2s ease-out;
 }
 
-#status-progress, #status-notice {
-	display: none;
+#status-progress-bar.indeterminate {
+	width: 38%;
+	animation: raj-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes raj-slide {
+	0% { transform: translateX(-110%); }
+	100% { transform: translateX(280%); }
 }
 
 #status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+	display: none;
+}
+
+#status-label {
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 0.9rem;
+	color: #dfd4b8;
+	min-height: 1.3em;
+}
+
+#status-tip {
+	margin-top: 1.1rem;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 0.78rem;
+	color: #8899aa;
 }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+	display: none;
+	margin-top: 1.1rem;
+	background-color: #4a1e24;
+	border: 1px solid #a64956;
+	color: #f3e4e6;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 0.86rem;
+	line-height: 1.45;
+	padding: 0.9rem 1rem;
+	text-align: left;
+	word-break: break-word;
+}
+
+#status-retry {
+	display: none;
+	margin-top: 1rem;
+	padding: 0.55rem 1.25rem;
+	background: #8b3626;
+	color: #f6ebd1;
+	border: 1px solid #c89f54;
+	font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	font-size: 0.88rem;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+}
+
+#status-retry:hover {
+	background: #a4412e;
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+		<script>
+(function () {
+	window.__RAJ_BUILD__ = '20261229c';
+	window.__RAJ_STAGE__ = function () {};
+	const origFetch = window.fetch.bind(window);
+	window.fetch = function (input, init) {
+		let url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+		if (/\.(wasm|pck|js)(\?|$)/i.test(url) && !url.includes('v=')) {
+			const tagged = url + (url.includes('?') ? '&' : '?') + 'v=' + window.__RAJ_BUILD__;
+			input = (typeof input === 'string') ? tagged : new Request(tagged, input);
+			url = tagged;
+		}
+		if (url.includes('side.wasm')) {
+			window.__RAJ_STAGE__('Downloading & compiling WebAssembly engine...', true);
+		} else if (url.includes('company.wasm')) {
+			window.__RAJ_STAGE__('Loading Company Raj simulation module...', true);
+		}
+		return origFetch(input, init).then((res) => {
+			if (!res.ok && /\.(wasm|pck|js)/i.test(url)) {
+				throw new Error('HTTP ' + res.status + ' while loading ' + url.split('/').pop());
+			}
+			return res;
+		});
+	};
+}());
+		</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -104,24 +184,47 @@ body {
 		</noscript>
 
 		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+			<div id="status-card">
+				<h1 id="status-title">COMPANY RAJ</h1>
+				<p id="status-subtitle">The Honourable East India Company &middot; 1600&ndash;1858</p>
+				<div id="status-progress-wrap">
+					<div id="status-progress-bar"></div>
+				</div>
+				<progress id="status-progress"></progress>
+				<div id="status-label">Preparing browser engine...</div>
+				<div id="status-notice"></div>
+				<button id="status-retry" type="button" onclick="window.location.replace(window.location.pathname + '?r=' + Date.now())">Reload Fresh Copy</button>
+				<div id="status-tip">First load downloads ~25 MB and caches locally for faster reloads.</div>
+			</div>
 		</div>
 
-		<script src="index.js"></script>
+		<script src="index.js?v=20261229c"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":85056272,"index.wasm":1625538},"focusCanvas":true,"gdextensionLibs":["company.wasm"]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20703456,"index.wasm":1625538},"focusCanvas":true,"gdextensionLibs":["company.wasm"]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
+	const statusBar = document.getElementById('status-progress-bar');
+	const statusLabel = document.getElementById('status-label');
 	const statusNotice = document.getElementById('status-notice');
+	const statusRetry = document.getElementById('status-retry');
 
 	let initializing = true;
 	let statusMode = '';
+	let downloadDone = false;
+
+	window.__RAJ_STAGE__ = function (msg, indeterminate) {
+		if (!initializing) return;
+		if (downloadDone || !statusProgress.max) {
+			statusLabel.textContent = msg;
+			if (indeterminate) {
+				statusBar.classList.add('indeterminate');
+			}
+		}
+	};
 
 	function setStatusMode(mode) {
 		if (statusMode === mode || !initializing) {
@@ -133,8 +236,8 @@ const engine = new Engine(GODOT_CONFIG);
 			return;
 		}
 		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusRetry.style.display = mode === 'notice' ? 'inline-block' : 'none';
 		statusMode = mode;
 	}
 
@@ -142,7 +245,7 @@ const engine = new Engine(GODOT_CONFIG);
 		while (statusNotice.lastChild) {
 			statusNotice.removeChild(statusNotice.lastChild);
 		}
-		const lines = text.split('\n');
+		const lines = String(text).split('\n');
 		lines.forEach((line) => {
 			statusNotice.appendChild(document.createTextNode(line));
 			statusNotice.appendChild(document.createElement('br'));
@@ -151,62 +254,62 @@ const engine = new Engine(GODOT_CONFIG);
 
 	function displayFailureNotice(err) {
 		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
+		if (!initializing) return;
+		const msg = (err instanceof Error) ? err.message : (typeof err === 'string' ? err : 'An unknown error occurred.');
+		statusLabel.textContent = 'Could not start Company Raj in this browser.';
+		statusBar.classList.remove('indeterminate');
+		setStatusNotice(msg + '\n\nTry clicking "Reload Fresh Copy" or opening in desktop Chrome, Edge, or Firefox with WebGL2 enabled.');
 		setStatusMode('notice');
 		initializing = false;
 	}
+
+	window.addEventListener('error', function (ev) {
+		if (initializing && ev && ev.message) {
+			displayFailureNotice('Startup error: ' + ev.message);
+		}
+	});
+
+	window.addEventListener('unhandledrejection', function (ev) {
+		if (initializing && ev && ev.reason) {
+			displayFailureNotice(ev.reason);
+		}
+	});
 
 	const missing = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
 
 	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
+		const missingMsg = 'Your browser is missing required features for WebGL2 / WebAssembly:\n' + missing.join('\n');
+		displayFailureNotice(missingMsg);
 	} else {
 		setStatusMode('progress');
 		engine.startGame({
+			'onPrintError': function (text) {
+				console.error(text);
+				if (initializing && /LinkError|CompileError|WebAssembly|Aborted|Out of memory|WebGL/i.test(String(text))) {
+					displayFailureNotice('Engine error: ' + text);
+				}
+			},
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					const pct = Math.min(100, Math.round((current / total) * 100));
+					const curMB = (current / 1048576).toFixed(1);
+					const totMB = (total / 1048576).toFixed(1);
+					if (pct >= 100) {
+						downloadDone = true;
+						statusBar.classList.add('indeterminate');
+						statusLabel.textContent = 'Compiling WebAssembly engine & opening charts...';
+					} else {
+						statusBar.classList.remove('indeterminate');
+						statusBar.style.width = Math.max(4, pct) + '%';
+						statusLabel.textContent = 'Downloading game assets: ' + curMB + ' / ' + totMB + ' MB (' + pct + '%)';
+					}
 				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
+					statusBar.classList.add('indeterminate');
+					statusLabel.textContent = 'Initializing Company Raj...';
 				}
 			},
 		}).then(() => {
